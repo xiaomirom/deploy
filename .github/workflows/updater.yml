@@ -58,11 +58,24 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libyaml-dev
           &>/dev/null python -m pip install -r requirements.txt
+      - name: Restore pipeline state
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/
+          key: pipeline-state-${{ github.run_id }}
+          restore-keys: |
+            pipeline-state-
       - name: Main
         env:
             PAT: ${{ secrets.UPDATER_PAT }}
         run: |
           while IFS= read -r action ; do &>/dev/null $action; [ $? -eq 0 ] || exit 1; done <<< "${{ secrets.UPDATER_ACTIONS }}"
+      - name: Save pipeline state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/
+          key: pipeline-state-${{ github.run_id }}
       - name: Commit files
         id: commit
         run: |
