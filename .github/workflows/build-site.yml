@@ -36,7 +36,15 @@ jobs:
           hugo-version: ${{ secrets.HUGO_VERSION }}
           extended: true
       - name: Build
-        run: hugo ${{ secrets.HUGO_ARGS }}
+        env:
+          GOGC: "50"
+          GOMEMLIMIT: "5500MiB"
+        run: hugo --gc ${{ secrets.HUGO_ARGS }}
+      - name: Tune git pack memory
+        run: |
+          git config --global pack.windowMemory 256m
+          git config --global pack.packSizeLimit 256m
+          git config --global pack.threads 1
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v3
         with:
